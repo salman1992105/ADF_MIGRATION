@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adfdevfirsttestproject"
+		},
+		"LS_CSV_MULTPLE_accountKey": {
+			"value": ""
+		},
+		"LS_CSV_SOURCE_accountKey": {
+			"value": ""
+		},
+		"LS_MSSQL_OUTPUT_accountKey": {
+			"value": ""
+		},
+		"LS_MSSQL_TABLE_password": {
+			"value": ""
+		},
+		"LS_MSSQL_TABLE_OUTPUT_accountKey": {
+			"value": ""
+		},
+		"LS_MULTPL_CSV_accountKey": {
+			"value": ""
+		},
+		"LS_PARQUE_SINK_accountKey": {
+			"value": ""
+		},
+		"LS_SQL_MIGRATION_password": {
+			"value": ""
+		},
+		"LS_CSV_MULTPLE_properties_typeProperties_url": {
+			"value": "https://adlsdevtargetstorage.dfs.core.windows.net/"
+		},
+		"LS_CSV_SOURCE_properties_typeProperties_url": {
+			"value": "https://adlsdevexclsource.dfs.core.windows.net/"
+		},
+		"LS_MSSQL_OUTPUT_properties_typeProperties_url": {
+			"value": "https://adlsdevtargetstorage.dfs.core.windows.net/"
+		},
+		"LS_MSSQL_TABLE_properties_typeProperties_server": {
+			"value": "MUSTAK\\SQLEXPRESS"
+		},
+		"LS_MSSQL_TABLE_properties_typeProperties_database": {
+			"value": "AdventureWorks2025"
+		},
+		"LS_MSSQL_TABLE_properties_typeProperties_userName": {
+			"value": "salman_admin"
+		},
+		"LS_MSSQL_TABLE_OUTPUT_properties_typeProperties_url": {
+			"value": "https://adlsdevtargetstorage.dfs.core.windows.net/"
+		},
+		"LS_MULTPL_CSV_properties_typeProperties_url": {
+			"value": "https://adlsdevexclsource.dfs.core.windows.net/"
+		},
+		"LS_PARQUE_SINK_properties_typeProperties_url": {
+			"value": "https://adlsdevtargetstorage.dfs.core.windows.net/"
+		},
+		"LS_SQL_MIGRATION_properties_typeProperties_server": {
+			"value": "MUSTAK\\SQLEXPRESS"
+		},
+		"LS_SQL_MIGRATION_properties_typeProperties_database": {
+			"value": "SQLMigration"
+		},
+		"LS_SQL_MIGRATION_properties_typeProperties_userName": {
+			"value": "salman_admin"
+		}
+	}
+}
