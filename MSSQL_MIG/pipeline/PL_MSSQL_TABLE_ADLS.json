@@ -1,0 +1,129 @@
+{
+	"name": "PL_MSSQL_TABLE_ADLS",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy data1",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "LK_GenerateSelectQuery",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": {
+							"value": "@activity('LK_GenerateSelectQuery').output.firstRow.GeneratedQuery",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_MSSQL_TABLE",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_MSSQL_OUTPUT",
+						"type": "DatasetReference"
+					}
+				]
+			},
+			{
+				"name": "GetColumnMetadata",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "SELECT\n    COLUMN_NAME,\n    DATA_TYPE,\n    ORDINAL_POSITION\nFROM INFORMATION_SCHEMA.COLUMNS\nWHERE TABLE_SCHEMA = 'HumanResources'\nAND TABLE_NAME = 'Employee'\nORDER BY ORDINAL_POSITION;",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_MSSQL_TABLE",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "LK_GenerateSelectQuery",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "GetColumnMetadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "SELECT\n    'SELECT ' +\n    STRING_AGG(\n        CAST(\n            CASE\n                WHEN DATA_TYPE = 'hierarchyid'\n                    THEN QUOTENAME(COLUMN_NAME)\n                         + '.ToString() AS '\n                         + QUOTENAME(COLUMN_NAME)\n\n                WHEN DATA_TYPE IN ('geography', 'geometry')\n                    THEN QUOTENAME(COLUMN_NAME)\n                         + '.STAsText() AS '\n                         + QUOTENAME(COLUMN_NAME)\n\n                WHEN DATA_TYPE = 'sql_variant'\n                    THEN 'CONVERT(NVARCHAR(MAX), '\n                         + QUOTENAME(COLUMN_NAME)\n                         + ') AS '\n                         + QUOTENAME(COLUMN_NAME)\n\n                ELSE QUOTENAME(COLUMN_NAME)\n            END AS NVARCHAR(MAX)\n        ),\n        ', '\n    ) WITHIN GROUP (ORDER BY ORDINAL_POSITION)\n    + ' FROM [HumanResources].[Employee]' AS GeneratedQuery\n\nFROM INFORMATION_SCHEMA.COLUMNS\n\nWHERE TABLE_SCHEMA = 'HumanResources'\nAND TABLE_NAME = 'Employee';",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_MSSQL_TABLE",
+						"type": "DatasetReference"
+					}
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-11-14T06:47:30Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
